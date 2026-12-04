@@ -40,7 +40,7 @@ describe('Компонент SettingsPage', () => {
     (apiService.getProfile as any).mockResolvedValueOnce({
       name: 'Иван',
       email: 'ivan@test.com',
-      city: 'Москва',
+      address: 'Москва',
       contacts: ['+79991234567']
     });
 
@@ -59,7 +59,7 @@ describe('Компонент SettingsPage', () => {
 
   it('Позволяет добавить и удалить контакт', async () => {
     (apiService.getProfile as any).mockResolvedValueOnce({
-      name: 'Иван', email: 'ivan@test.com', city: 'Москва', contacts: []
+      name: 'Иван', email: 'ivan@test.com', address: 'Москва', contacts: []
     });
 
     render(
@@ -86,7 +86,7 @@ describe('Компонент SettingsPage', () => {
 
   it('Сохраняет изменения профиля и показывает alert', async () => {
     (apiService.getProfile as any).mockResolvedValueOnce({
-      name: 'Иван', email: 'ivan@test.com', city: 'Москва', contacts: []
+      name: 'Иван', email: 'ivan@test.com', address: 'Москва', contacts: []
     });
     (apiService.updateProfile as any).mockResolvedValueOnce({});
 
@@ -109,8 +109,8 @@ describe('Компонент SettingsPage', () => {
       expect(screen.getByDisplayValue('Иван')).toBeInTheDocument();
     });
 
-    const cityInput = screen.getByPlaceholderText('Введите ваш город');
-    fireEvent.change(cityInput, { target: { value: 'Казань' } });
+    const addressInput = screen.getByPlaceholderText('Введите адрес');
+    fireEvent.change(addressInput, { target: { value: 'Казань' } });
 
     const saveButton = screen.getByRole('button', { name: /Сохранить изменения/i });
     fireEvent.click(saveButton);
@@ -118,7 +118,7 @@ describe('Компонент SettingsPage', () => {
     await waitFor(() => {
       expect(apiService.updateProfile).toHaveBeenCalledWith({
         name: 'Иван',
-        city: 'Казань',
+        address: 'Казань',
         contacts: [] 
       });
       expect(window.alert).toHaveBeenCalledWith('Настройки сохранены!');

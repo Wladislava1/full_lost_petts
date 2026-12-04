@@ -35,13 +35,13 @@ class UserProfile(BaseModel):
     name: str
     email: str
     role: Role         
-    city: str | None = None
+    address: str | None = None
     contacts: list[str] = []
     avatar_url: str | None = None
 
 class UserUpdate(BaseModel):
     name: str | None = None
-    city: str | None = None
+    address: str | None = None
     contacts: list[str] | None = None
 
 class Token(BaseModel):

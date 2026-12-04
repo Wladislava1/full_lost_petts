@@ -24,7 +24,7 @@ class SessionBody(BaseModel):
     email: str
     name: str = ""
     phone: str = ""
-    city: str = ""
+    address: str = ""
     avatar_url: str | None = None
     create: bool = False
     svyaz_id: str = ""
@@ -84,9 +84,9 @@ def apply_profile(user: User, body: SessionBody, fill_name: bool) -> None:
     name = body.name.strip()
     if name and (fill_name or not user.name):
         user.name = name
-    city = body.city.strip()
-    if city and not user.city:
-        user.city = city
+    address = body.address.strip()
+    if address and not user.address:
+        user.address = address
     phone = body.phone.strip()
     if phone:
         contacts = [item for item in (user.contacts or []) if isinstance(item, str)]
@@ -132,7 +132,7 @@ def session(body: SessionBody, request: Request, db: Session = Depends(get_db)):
             name=body.name.strip() or body.email,
             email=body.email.strip().lower(),
             hashed_password=hash_unused_password(),
-            city=body.city.strip() or None,
+            address=body.address.strip() or None,
             contacts=[body.phone.strip()] if body.phone.strip() else None,
             avatar_url=body.avatar_url,
             role=Role.user,

@@ -15,7 +15,7 @@ class User(Base):
     name = Column(String, index=True)
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
-    city = Column(String, nullable=True, default=None)
+    address = Column(String, nullable=True, default=None)
     contacts = Column(JSON, nullable=True, default=None)
     avatar_url = Column(String, nullable=True)
     svyaz_id = Column(String, unique=True, nullable=True, index=True)

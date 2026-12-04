@@ -16,7 +16,7 @@ def get_profile(user = Depends(get_current_user)):
         name=user.name,
         email=user.email,
         role=user.role,                 
-        city=user.city or "",
+        address=user.address or "",
         contacts=user.contacts or [],
         avatar_url=getattr(user, 'avatar_url', None)
     )
@@ -29,8 +29,8 @@ def update_profile(
 ):
     if data.name is not None:
         user.name = data.name
-    if data.city is not None:
-        user.city = data.city if data.city.strip() else None
+    if data.address is not None:
+        user.address = data.address if data.address.strip() else None
     if data.contacts is not None:
         cleaned = [c.strip() for c in data.contacts if c.strip()]
         user.contacts = cleaned if cleaned else None
@@ -43,7 +43,7 @@ def update_profile(
         name=user.name,
         email=user.email,
         role=user.role,
-        city=user.city or "",
+        address=user.address or "",
         contacts=user.contacts or [],
         avatar_url=getattr(user, 'avatar_url', None) # Добавили аватарку
     )

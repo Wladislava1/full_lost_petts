@@ -30,6 +30,23 @@ app.add_middleware(
     expose_headers=["*"]
 )
 
+def ensure_user_address_column():
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("users")}
+    if "address" in columns:
+        return
+    with engine.begin() as connection:
+        if "city" in columns:
+            connection.execute(text("ALTER TABLE users RENAME COLUMN city TO address"))
+        else:
+            connection.execute(text("ALTER TABLE users ADD COLUMN address VARCHAR"))
+
+
+ensure_user_address_column()
 Base.metadata.create_all(bind=engine)
 
 

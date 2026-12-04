@@ -66,8 +66,8 @@ const CreateAnnouncementPage = () => {
       const profile = await apiService.getProfile();
       console.log('User profile loaded:', profile);
       
-      if (profile.city && profile.city.trim() !== '') {
-        setCity(profile.city);
+      if (profile.address && profile.address.trim() !== '') {
+        setCity(profile.address);
       }
       if (profile.contacts && profile.contacts.length > 0) {
         const profileContacts = profile.contacts
@@ -273,7 +273,7 @@ const CreateAnnouncementPage = () => {
             />
             {city && (
               <p className="text-sm text-gray-500 mt-1">
-                Город предзаполнен из вашего профиля
+                Подставлено из адреса в профиле
               </p>
             )}
           </div>

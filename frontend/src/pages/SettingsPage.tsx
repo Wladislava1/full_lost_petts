@@ -15,7 +15,7 @@ interface UserSettings {
   name: string;
   email: string;
   contacts: Contact[];
-  city: string;
+  address: string;
 }
 
 const SettingsPage = () => {
@@ -23,7 +23,7 @@ const SettingsPage = () => {
     name: "",
     email: "",
     contacts: [{ type: 'Телефон', value: "" }],
-    city: "",
+    address: "",
   });
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -74,7 +74,7 @@ const SettingsPage = () => {
       setUser({
         name: profile.name || "",
         email: profile.email || "",
-        city: profile.city || "",
+        address: profile.address || "",
         contacts: userContacts,
       });
     } catch (error) {
@@ -119,7 +119,7 @@ const SettingsPage = () => {
 
       await apiService.updateProfile({
         name: user.name,
-        city: user.city.trim() === "" ? undefined : user.city,
+        address: user.address.trim() === "" ? undefined : user.address,
         contacts: contactsForBackend,
       });
       alert("Настройки сохранены!");
@@ -215,13 +215,13 @@ const SettingsPage = () => {
         </div>
 
         <div className="mb-4">
-          <label className="block mb-1">Город</label>
+          <label className="block mb-1">Адрес</label>
           <input
             type="text"
-            value={user.city}
-            onChange={(e) => handleChange("city", e.target.value)}
+            value={user.address}
+            onChange={(e) => handleChange("address", e.target.value)}
             className="w-full border p-2 rounded"
-            placeholder="Введите ваш город"
+            placeholder="Введите адрес"
           />
         </div>
 
