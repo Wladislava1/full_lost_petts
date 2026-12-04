@@ -33,6 +33,15 @@ const SvyazEntryPage = () => {
           return;
         }
         localStorage.setItem('access_token', data.access_token);
+        if (typeof data.svyaz_token === 'string' && data.svyaz_token) {
+          localStorage.setItem('svyaz_token', data.svyaz_token);
+          const identity = await fetch('http://localhost:3000/api/identity', {
+            headers: { Authorization: `Bearer ${data.svyaz_token}` },
+          });
+          if (identity.ok) {
+            localStorage.setItem('svyaz_identity', JSON.stringify(await identity.json()));
+          }
+        }
         window.location.replace('/');
       } catch {
         if (!cancelled) setError('Потеряшки не ответили. Проверьте, что сервер запущен.');

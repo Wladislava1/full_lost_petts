@@ -30,12 +30,41 @@ const HomePage = () => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
   const [loading, setLoading] = useState(true);
+  const [svyazName, setSvyazName] = useState('');
+  const [svyazEmail, setSvyazEmail] = useState('');
   
   const { user, logout } = useAuth();
 
   useEffect(() => {
     loadAnnouncements();
   }, [typeFilter, search]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('svyaz_token');
+    if (!token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch('http://localhost:3000/api/identity', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (cancelled) return;
+        setSvyazName(typeof data.fullName === 'string' ? data.fullName : '');
+        setSvyazEmail(typeof data.email === 'string' ? data.email : '');
+      } catch {
+        const saved = localStorage.getItem('svyaz_identity');
+        if (!saved || cancelled) return;
+        const data = JSON.parse(saved) as { fullName?: string; email?: string };
+        setSvyazName(data.fullName ?? '');
+        setSvyazEmail(data.email ?? '');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const loadAnnouncements = async () => {
     setLoading(true);
@@ -114,7 +143,12 @@ const HomePage = () => {
 
       <div className="absolute inset-0 bg-black opacity-20"></div>
 
-      <div className="relative z-10">
+        <div className="relative z-10">
+          {svyazName ? (
+            <p className="mx-4 mt-4 rounded bg-white/90 px-4 py-2 text-sm text-gray-800">
+              Связь ID: {svyazName}{svyazEmail ? `, ${svyazEmail}` : ''}
+            </p>
+          ) : null}
         <div className="sticky top-0 z-20 bg-black bg-opacity-20 p-4 rounded-md mb-4 flex flex-wrap items-end justify-between gap-2">
           <div className="relative inline-block">
             <button

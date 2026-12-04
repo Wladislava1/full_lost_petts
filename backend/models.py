@@ -30,6 +30,7 @@ class HandoffCode(Base):
     code = Column(String, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     expires_at = Column(DateTime, nullable=False)
+    svyaz_token = Column(String, nullable=True)
 
 
 class Ad(Base):

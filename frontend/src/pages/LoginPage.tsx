@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import bg from '../assets/bg.png';
+import SvyazLoginButton from '../components/SvyazLoginButton';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -61,6 +62,7 @@ const LoginPage = () => {
         >
           {loading ? 'Вход...' : 'Войти'}
         </button>
+        <SvyazLoginButton />
         <p className="text-sm">
           Нет аккаунта? <Link to="/register" className="text-blue-500 hover:underline">Регистрация</Link>
         </p>

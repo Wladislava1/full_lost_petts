@@ -28,12 +28,14 @@ class SessionBody(BaseModel):
     avatar_url: str | None = None
     create: bool = False
     svyaz_id: str = ""
+    svyaz_token: str = ""
 
 
 class LinkBody(BaseModel):
     email: str
     password: str
     svyaz_id: str = ""
+    svyaz_token: str = ""
 
 
 class ConsumeBody(BaseModel):
@@ -95,9 +97,16 @@ def apply_profile(user: User, body: SessionBody, fill_name: bool) -> None:
         user.avatar_url = body.avatar_url
 
 
-def issue_code(db: Session, user: User) -> str:
+def issue_code(db: Session, user: User, svyaz_token: str = "") -> str:
     code = secrets.token_urlsafe(32)
-    db.add(HandoffCode(code=code, user_id=user.id, expires_at=datetime.utcnow() + timedelta(minutes=2)))
+    db.add(
+        HandoffCode(
+            code=code,
+            user_id=user.id,
+            expires_at=datetime.utcnow() + timedelta(minutes=2),
+            svyaz_token=svyaz_token.strip() or None,
+        )
+    )
     db.commit()
     return code
 
@@ -137,7 +146,7 @@ def session(body: SessionBody, request: Request, db: Session = Depends(get_db)):
         bind_svyaz(db, user, body.svyaz_id)
         db.commit()
 
-    return {"code": issue_code(db, user)}
+    return {"code": issue_code(db, user, body.svyaz_token)}
 
 
 @router.post("/link")
@@ -157,7 +166,7 @@ def link(body: LinkBody, request: Request, db: Session = Depends(get_db)):
             raise HTTPException(status_code=401, detail="Неверный email или пароль в Потеряшках")
     bind_svyaz(db, user, body.svyaz_id)
     db.commit()
-    return {"code": issue_code(db, user)}
+    return {"code": issue_code(db, user, body.svyaz_token)}
 
 
 @router.post("/consume")
@@ -188,7 +197,11 @@ def consume(body: ConsumeBody, response: Response, db: Session = Depends(get_db)
         max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
         samesite="lax",
     )
-    return {"access_token": access_token, "token_type": "bearer"}
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "svyaz_token": row.svyaz_token or "",
+    }
 
 
 def hash_unused_password() -> str:
