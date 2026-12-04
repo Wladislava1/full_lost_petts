@@ -47,7 +47,21 @@ def ensure_svyaz_id_column():
         connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_svyaz_id ON users (svyaz_id)"))
 
 
+def ensure_handoff_token_column():
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "svyaz_handoff_codes" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("svyaz_handoff_codes")}
+    if "svyaz_token" in columns:
+        return
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE svyaz_handoff_codes ADD COLUMN svyaz_token VARCHAR"))
+
+
 ensure_svyaz_id_column()
+ensure_handoff_token_column()
 os.makedirs("media", exist_ok=True)
 app.mount("/media", StaticFiles(directory="media"), name="media")
 

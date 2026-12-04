@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import bg from '../assets/bg.png';
+import SvyazLoginButton from '../components/SvyazLoginButton';
 
 const RegisterPage = () => {
   const [name, setName] = useState('');
@@ -84,6 +85,7 @@ const RegisterPage = () => {
         >
           {loading ? 'Регистрация...' : 'Зарегистрироваться'}
         </button>
+        <SvyazLoginButton />
         <p className="text-sm">
           Уже есть аккаунт? <Link to="/login" className="text-blue-500 hover:underline">Войти</Link>
         </p>
